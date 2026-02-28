@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: energychain-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     energychain
+      POSTGRES_PASSWORD: energychain_pass
+      POSTGRES_DB:       energychain
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U energychain']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Opcional: pgAdmin para explorar la base de datos visualmente
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: energychain-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL:    admin@energychain.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - '5050:80'
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

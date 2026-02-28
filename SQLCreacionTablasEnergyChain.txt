@@ -1,0 +1,64 @@
+-- 1. Tabla para controlar el estado del indexador (último bloque procesado)
+CREATE TABLE "indexer_state" (
+    "key" VARCHAR(255) PRIMARY KEY,
+    "lastProcessedBlock" VARCHAR(255) NOT NULL
+);
+
+-- 2. Tabla de Instalaciones (Plantas de energía)
+CREATE TABLE "installation" (
+    "id" VARCHAR(255) PRIMARY KEY,         -- ID de la instalación (uint256)
+    "owner" VARCHAR(42) NOT NULL,          -- Dirección del propietario (0x...)
+    "name" VARCHAR(255) NOT NULL,
+    "location" VARCHAR(255) NOT NULL,
+    "energySource" VARCHAR(50) NOT NULL,   -- Solar, Wind, etc.
+    "capacity" VARCHAR(255) NOT NULL,      -- Capacidad en kWh
+    "totalGenerated" VARCHAR(255) DEFAULT '0',
+    "isActive" BOOLEAN DEFAULT TRUE,
+    "dateRegistered" VARCHAR(255) NOT NULL, -- Timestamp
+    "blockNumber" VARCHAR(255) NOT NULL,
+    "txHash" VARCHAR(66) NOT NULL
+);
+
+-- 3. Tabla de Registros de Generación (Lecturas IoT)
+CREATE TABLE "generation_record" (
+    "id" VARCHAR(255) PRIMARY KEY,         -- ID del registro
+    "installationId" VARCHAR(255) NOT NULL,
+    "kwh" VARCHAR(255) NOT NULL,
+    "timestamp" VARCHAR(255) NOT NULL,
+    "temperature" VARCHAR(255),
+    "weatherConditions" VARCHAR(255),
+    "blockNumber" VARCHAR(255) NOT NULL,
+    "txHash" VARCHAR(66) NOT NULL,
+    CONSTRAINT "FK_generation_installation" FOREIGN KEY ("installationId") REFERENCES "installation"("id")
+);
+
+-- 4. Tabla de Certificados Verdes (NFTs)
+CREATE TABLE "green_certificate" (
+    "id" VARCHAR(255) PRIMARY KEY,         -- ID del certificado (token ID)
+    "installationId" VARCHAR(255) NOT NULL,
+    "energyAmount" VARCHAR(255) NOT NULL,
+    "issuedDate" VARCHAR(255) NOT NULL,
+    "periodStart" VARCHAR(255) NOT NULL,
+    "periodEnd" VARCHAR(255) NOT NULL,
+    "status" VARCHAR(50) NOT NULL,         -- Valid, Retired, Revoked
+    "owner" VARCHAR(42) NOT NULL,          -- Dueño actual
+    "metadataURI" TEXT,
+    "blockNumber" VARCHAR(255) NOT NULL,
+    "txHash" VARCHAR(66) NOT NULL,
+    CONSTRAINT "FK_certificate_installation" FOREIGN KEY ("installationId") REFERENCES "installation"("id")
+);
+
+-- 5. Tabla de Órdenes de Compra/Venta (Marketplace)
+CREATE TABLE "trade_order" (
+    "id" VARCHAR(255) PRIMARY KEY,         -- ID de la orden
+    "seller" VARCHAR(42) NOT NULL,
+    "buyer" VARCHAR(42),                   -- Null hasta que se compre
+    "certificateId" VARCHAR(255) NOT NULL,
+    "pricePerKwh" VARCHAR(255) NOT NULL,
+    "totalPrice" VARCHAR(255),             -- Null hasta que se calcule/compre
+    "status" VARCHAR(50) NOT NULL,         -- Open, Filled, Cancelled
+    "createdAtBlock" VARCHAR(255) NOT NULL,
+    "closedAtBlock" VARCHAR(255),
+    "txHash" VARCHAR(66) NOT NULL,
+    CONSTRAINT "FK_order_certificate" FOREIGN KEY ("certificateId") REFERENCES "green_certificate"("id")
+);
